@@ -1,0 +1,11 @@
+000{% extends "base.html" %}
+{% block content %}
+<h1>Databases</h1>
+<ul class="list-group">
+  {% for db in databases %}
+  <li class="list-group-item">
+    <a href="/db/{{ db }}">{{ db }}</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

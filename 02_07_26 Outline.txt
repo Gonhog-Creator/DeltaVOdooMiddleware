@@ -1,0 +1,96 @@
+﻿02/07/26
+
+
+Exportaciones mensual manual
+Lista de Production
+* Producto terminado
+* Producto semielaborado
+* Scrap
+Nota:
+* Esto tiene que estar diferenciado de alguna forma.
+* Pensar si nos falta algo.
+Stock
+Información necesaria:
+* Cantidades
+* Producto (descripción y SKU)
+* Precio (¿lo pueden sacar del sistema?)
+Clasificación:
+* MP (Materia Prima)
+* Insumos
+Producción
+Tipos de producto:
+* Producto terminado
+* Producto semielaborado
+________________
+
+
+Movimiento Automático
+Compras (Contabilidad → Odoo)
+Información:
+* Proveedor
+* Nro. de OC
+* Insumo
+* Cantidad
+* Precio
+* Forma de pago
+Ventas (Odoo →Contabilidad)
+Información:
+* Cliente
+* Producto
+* Cantidad
+* Precio
+* Forma de pago
+Datos adicionales:
+* Plazo de pago
+* Anticipo
+* Cómo facturar
+* Etc.
+También:
+* Tipo
+* Nota interna
+Ventas (Contabilidad → Odoo)
+Evento:
+* Cobrado
+
+
+
+
+
+
+Lista de proveedores / clientes
+Carga en Odoo
+* Nombre
+* Referencia
+* Rubro
+* CUIT
+* Plazo de pago
+* Email
+* Teléfono
+Carga en Contable
+* Dirección
+* Tipo de responsabilidad AFIP
+* Otros datos impositivos
+________________
+
+
+Lista de productos
+Carga en Odoo
+* Nombre
+* Código interno
+* Rubro
+Carga en Contable
+* Cuenta contable
+* Alícuota de IVA
+* Precio costo
+* Precio costo promedio (automático)
+* Precio Costo de Ventas (CDV / COGS)
+
+
+Observaciones generales
+* Mantener diferenciado:
+   * Materia prima (MP)
+   * Insumos
+   * Productos semielaborados
+   * Productos terminados
+   * Scrap
+* Verificar si falta alguna categoría adicional para la clasificación del stock.

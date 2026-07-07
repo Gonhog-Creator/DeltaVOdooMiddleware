@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ table }}</h1>
+<p class="text-muted">Database: {{ database }}</p>
+
+<h2 class="h5 mt-4">Schema</h2>
+<table class="table table-sm table-bordered">
+  <thead class="table-light">
+    <tr>
+      <th>Column</th>
+      <th>Type</th>
+      <th>Nullable</th>
+      <th>Max Length</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for col in columns %}
+    <tr>
+      <td>{{ col.name }}</td>
+      <td>{{ col.type }}</td>
+      <td>{{ col.nullable }}</td>
+      <td>{{ col.max_length or '' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5 mt-4">Data (first 100 rows)</h2>
+<p class="text-muted">
+  Showing {{ rows | length }} of {{ total_rows }} total row{{ 's' if total_rows != 1 else '' }}
+</p>
+{% if rows %}
+<div class="table-responsive">
+  <table class="table table-sm table-striped table-bordered">
+    <thead class="table-light">
+      <tr>
+        {% for col in data_columns %}
+        <th>{{ col }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        {% for col in data_columns %}
+        <td>{{ row[col] }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-light border">No rows found in this table.</div>
+{% endif %}
+{% endblock %}

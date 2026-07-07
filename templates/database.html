@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Database: {{ database }}</h1>
+<h2 class="h5 mt-4">Tables ({{ tables | length }})</h2>
+<ul class="list-group">
+  {% for table in tables %}
+  {% set parts = table.split('.') %}
+  {% set count = table_counts[table] %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <a href="/table/{{ database }}/{{ parts[0] }}/{{ parts[1] }}">{{ table }}</a>
+    <span class="badge bg-{{ 'secondary' if count == 0 else 'primary' }} rounded-pill">
+      {{ count }} row{{ 's' if count != 1 else '' }}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
