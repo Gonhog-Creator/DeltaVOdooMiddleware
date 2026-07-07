@@ -1,5 +1,6 @@
 import xmlrpc.client
 
+from activity_log import log_activity
 from config import Config
 
 
@@ -23,9 +24,16 @@ class OdooClient:
         return self._common.version()
 
     def execute_kw(self, model, method, args, kwargs=None):
-        return self._models.execute_kw(
+        result = self._models.execute_kw(
             self.db, self.uid, self.password, model, method, args, kwargs or {}
         )
+        log_activity(
+            direction="outbound",
+            entity_type=model,
+            method=method.upper(),
+            summary=f"{method} on {model}",
+        )
+        return result
 
     def search_read(self, model, domain, fields=None, limit=None):
         kwargs = {}

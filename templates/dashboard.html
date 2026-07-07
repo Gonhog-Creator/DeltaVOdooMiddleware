@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Middleware Dashboard</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+  header { padding: 16px 24px; background: #1e293b; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 18px; margin: 0; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .tabs { display: flex; gap: 8px; padding: 12px 24px; background: #111827; }
+  .tab { padding: 8px 16px; cursor: pointer; border-radius: 6px; color: #94a3b8; }
+  .tab.active { background: #2563eb; color: #fff; }
+  main { padding: 16px 24px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; }
+  th { color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 11px; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .in { background: #14532d; color: #86efac; }
+  .out { background: #7c2d12; color: #fdba74; }
+  .ok { color: #86efac; }
+  .err { color: #fca5a5; }
+  .empty { color: #64748b; padding: 24px; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DeltaV &harr; Odoo Middleware</h1>
+  <div id="conn-status">checking...</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="transfers">Live Transfers</div>
+  <div class="tab" data-tab="mappings">Mappings</div>
+</div>
+
+<main>
+  <section id="transfers-view">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Direction</th><th>Entity</th><th>External Ref</th><th>Method</th><th>Detail</th><th>Status</th></tr>
+      </thead>
+      <tbody id="transfers-body"></tbody>
+    </table>
+    <div id="transfers-empty" class="empty hidden">No activity yet. Send a request to the API to see it here.</div>
+  </section>
+
+  <section id="mappings-view" class="hidden">
+    <table>
+      <thead>
+        <tr><th>Entity Type</th><th>External Ref</th><th>Odoo ID</th><th>Odoo Model</th><th>Created</th><th>Updated</th></tr>
+      </thead>
+      <tbody id="mappings-body"></tbody>
+    </table>
+    <div id="mappings-empty" class="empty hidden">No mappings yet.</div>
+  </section>
+</main>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+const views = { transfers: document.getElementById('transfers-view'), mappings: document.getElementById('mappings-view') };
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    Object.values(views).forEach(v => v.classList.add('hidden'));
+    views[tab.dataset.tab].classList.remove('hidden');
+  });
+});
+
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleTimeString();
+}
+
+async function refreshActivity() {
+  try {
+    const res = await fetch('/v1/activity');
+    const data = await res.json();
+    const body = document.getElementById('transfers-body');
+    const empty = document.getElementById('transfers-empty');
+    if (data.length === 0) {
+      body.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    body.innerHTML = data.map(e => `
+      <tr>
+        <td>${fmtTime(e.timestamp)}</td>
+        <td><span class="badge ${e.direction === 'inbound' ? 'in' : 'out'}">${e.direction === 'inbound' ? 'IN (DeltaV)' : 'OUT (Odoo)'}</span></td>
+        <td>${e.entity_type || ''}</td>
+        <td>${e.external_ref || ''}</td>
+        <td>${e.method || ''}</td>
+        <td>${e.summary || ''}</td>
+        <td class="${e.status_code && e.status_code < 400 ? 'ok' : (e.status_code ? 'err' : '')}">${e.status_code || ''}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    console.error('Failed to fetch activity', e);
+  }
+}
+
+async function refreshMappings() {
+  try {
+    const res = await fetch('/v1/mappings');
+    const data = await res.json();
+    const body = document.getElementById('mappings-body');
+    const empty = document.getElementById('mappings-empty');
+    if (data.length === 0) {
+      body.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    body.innerHTML = data.map(m => `
+      <tr>
+        <td>${m.entity_type}</td>
+        <td>${m.external_ref}</td>
+        <td>${m.odoo_id}</td>
+        <td>${m.odoo_model}</td>
+        <td>${fmtTime(m.created_at)}</td>
+        <td>${fmtTime(m.updated_at)}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    console.error('Failed to fetch mappings', e);
+  }
+}
+
+async function refreshHealth() {
+  try {
+    const res = await fetch('/v1/health');
+    const data = await res.json();
+    const el = document.getElementById('conn-status');
+    const dotColor = data.odoo_connected ? '#22c55e' : '#f97316';
+    el.innerHTML = `<span class="status-dot" style="background:${dotColor}"></span>${data.odoo_connected ? 'Odoo connected' : 'Odoo disconnected'}`;
+  } catch (e) {
+    document.getElementById('conn-status').textContent = 'unreachable';
+  }
+}
+
+function refreshAll() {
+  refreshActivity();
+  refreshMappings();
+  refreshHealth();
+}
+
+refreshAll();
+setInterval(refreshAll, 2000);
+</script>
+</body>
+</html>

@@ -46,6 +46,19 @@ def get_mapping(entity_type: str, external_ref: str):
         session.close()
 
 
+def get_all_mappings(limit=200):
+    session = SessionLocal()
+    try:
+        return (
+            session.query(ExternalMapping)
+            .order_by(ExternalMapping.id.desc())
+            .limit(limit)
+            .all()
+        )
+    finally:
+        session.close()
+
+
 def upsert_mapping(entity_type: str, external_ref: str, odoo_id: int, odoo_model: str):
     session = SessionLocal()
     try:
